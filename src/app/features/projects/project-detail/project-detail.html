@@ -1,0 +1,322 @@
+<app-navbar></app-navbar>
+
+<div class="min-h-screen bg-gray-50 px-6 py-8">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Chargement -->
+    @if (isLoading) {
+      <div class="text-center py-12 text-gray-400">
+        Chargement du projet...
+      </div>
+    }
+
+    @if (!isLoading && project) {
+
+      <!-- En-tête projet -->
+      <div class="flex items-start justify-between mb-6">
+        <div>
+          <a href="/dashboard"
+             class="text-sm text-green-700 hover:underline mb-1 inline-block">
+            ← Retour au dashboard
+          </a>
+          <h1 class="text-2xl font-bold text-gray-800">{{ project.name }}</h1>
+          <p class="text-gray-500 text-sm mt-1">{{ project.description }}</p>
+        </div>
+        @if (isOwner()) {
+          <span class="bg-green-100 text-green-700 text-xs px-3 py-1 rounded-full font-medium">
+            Vous êtes Owner
+          </span>
+        }
+      </div>
+
+      <!-- Membres -->
+      <div class="bg-white border border-gray-200 rounded-2xl p-5 mb-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-gray-700 text-sm">Membres du projet</h2>
+          @if (isOwner()) {
+            <button (click)="showMemberForm = !showMemberForm"
+                    class="text-xs bg-green-700 hover:bg-green-800 text-white
+                           px-3 py-1.5 rounded-lg transition">
+              + Ajouter
+            </button>
+          }
+        </div>
+
+        <!-- Liste membres -->
+        <div class="flex gap-2 flex-wrap">
+          @for (member of getAllMembers(); track member.user.id) {
+            <span class="text-xs px-3 py-1.5 rounded-full border"
+                  [class]="member.role === 'Owner'
+                    ? 'bg-green-50 text-green-700 border-green-200'
+                    : 'bg-gray-50 text-gray-600 border-gray-200'">
+              {{ member.user.username }} — {{ member.role }}
+            </span>
+          }
+        </div>
+
+        <!-- Formulaire ajout membre -->
+        @if (showMemberForm) {
+          <form [formGroup]="memberForm" (ngSubmit)="addMember()"
+                class="mt-4 flex gap-3">
+            <input type="text" formControlName="username"
+                   placeholder="Username du membre"
+                   class="flex-1 border border-gray-300 rounded-lg px-4 py-2 text-sm
+                          focus:outline-none focus:border-green-600 transition">
+            <button type="submit"
+                    class="bg-green-700 hover:bg-green-800 text-white
+                           text-sm px-4 py-2 rounded-lg transition">
+              Ajouter
+            </button>
+          </form>
+        }
+      </div>
+
+      <!-- Barre tâches -->
+      <div class="flex items-center justify-between mb-4 flex-wrap gap-4">
+        <h2 class="font-bold text-gray-800 text-lg flex items-center gap-2">
+          Tâches
+          <span class="text-gray-400 text-sm font-normal">
+            ({{ tasks.length }})
+          </span>
+        </h2>
+        
+        <div class="flex items-center gap-3">
+          <!-- Filtre membres -->
+          <div class="flex items-center gap-2">
+            <label class="text-sm text-gray-600">Filtrer par :</label>
+            <select class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-green-600 transition bg-white"
+                    (change)="selectedMember = $any($event.target).value === 'all' ? null : +$any($event.target).value">
+              <option value="all">Tous les membres</option>
+              @for (member of getAllMembers(); track member.user.id) {
+                <option [value]="member.user.id">
+                  {{ member.user.username }}
+                </option>
+              }
+            </select>
+          </div>
+
+          @if (isOwner()) {
+            <button (click)="showTaskForm = !showTaskForm"
+                    class="bg-green-700 hover:bg-green-800 text-white
+                           px-4 py-2 rounded-lg text-sm font-medium transition">
+              + Nouvelle tâche
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Erreur -->
+      @if (errorMessage) {
+        <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3
+                    rounded-lg mb-4 text-sm">
+          {{ errorMessage }}
+        </div>
+      }
+
+      <!-- Formulaire nouvelle tâche -->
+      @if (showTaskForm) {
+        <div class="bg-white border border-gray-200 rounded-2xl p-6 mb-6 shadow-sm">
+          <h3 class="font-semibold text-gray-700 mb-4">Nouvelle tâche</h3>
+          <form [formGroup]="taskForm" (ngSubmit)="createTask()">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+
+              <!-- Titre -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                  Titre
+                </label>
+                <input type="text" formControlName="title"
+                       placeholder="Titre de la tâche"
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5
+                              text-sm focus:outline-none focus:border-green-600 transition">
+              </div>
+
+              <!-- Statut -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                  Statut
+                </label>
+                <select formControlName="status"
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2.5
+                               text-sm focus:outline-none focus:border-green-600
+                               transition bg-white">
+                  <option value="TODO">À faire</option>
+                  <option value="IN_PROGRESS">En cours</option>
+                  <option value="DONE">Terminé</option>
+                </select>
+              </div>
+
+              <!-- Assigner à -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                  Assigner à
+                </label>
+                <select formControlName="assigned_to"
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2.5
+                               text-sm focus:outline-none focus:border-green-600
+                               transition bg-white">
+                  <option [value]="null">-- Non assigné --</option>
+                  @for (member of getAllMembers(); track member.user.id) {
+                    <option [value]="member.user.id">
+                      {{ member.user.username }} ({{ member.role }})
+                    </option>
+                  }
+                </select>
+              </div>
+
+              <!-- Deadline -->
+              <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">
+                  Date limite
+                </label>
+                <input type="date" formControlName="deadline"
+                       class="w-full border border-gray-300 rounded-lg px-4 py-2.5
+                              text-sm focus:outline-none focus:border-green-600 transition">
+              </div>
+
+            </div>
+
+            <!-- Description -->
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-gray-700 mb-1">
+                Description
+              </label>
+              <textarea formControlName="description" rows="2"
+                        placeholder="Décrivez la tâche..."
+                        class="w-full border border-gray-300 rounded-lg px-4 py-2.5
+                               text-sm focus:outline-none focus:border-green-600
+                               transition resize-none"></textarea>
+            </div>
+
+            <div class="flex gap-3">
+              <button type="submit"
+                      class="bg-green-700 hover:bg-green-800 text-white
+                             px-5 py-2 rounded-lg text-sm font-medium transition">
+                Créer
+              </button>
+              <button type="button" (click)="showTaskForm = false"
+                      class="border border-gray-300 text-gray-600
+                             hover:bg-gray-50 px-5 py-2 rounded-lg text-sm transition">
+                Annuler
+              </button>
+            </div>
+
+          </form>
+        </div>
+      }
+
+      <!-- Kanban 3 colonnes -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+
+        <!-- TODO -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-2.5 h-2.5 rounded-full bg-gray-400"></div>
+            <h3 class="font-semibold text-gray-600 text-sm">À faire</h3>
+            <span class="ml-auto text-xs text-gray-400">
+              {{ getTasksByStatus('TODO').length }}
+            </span>
+          </div>
+
+          @for (task of getTasksByStatus('TODO'); track task.id) {
+            <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 mb-2">
+              <p class="font-medium text-gray-800 text-sm mb-1">{{ task.title }}</p>
+              <p class="text-xs text-gray-400 mb-2">{{ task.description }}</p>
+              @if (task.assigned_to_username) {
+                <p class="text-xs text-green-600 mb-2">
+                  Assigné à : {{ task.assigned_to_username }}
+                </p>
+              }
+              @if (task.deadline) {
+                <p class="text-xs text-gray-400 mb-2">{{ task.deadline }}</p>
+              }
+              <button (click)="changeStatus(task, 'IN_PROGRESS')"
+                      class="text-xs text-blue-600 hover:underline">
+                → En cours
+              </button>
+            </div>
+          }
+
+          @if (getTasksByStatus('TODO').length === 0) {
+            <p class="text-xs text-gray-300 text-center py-4">Aucune tâche</p>
+          }
+        </div>
+
+        <!-- IN_PROGRESS -->
+        <div class="bg-white border border-blue-100 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-2.5 h-2.5 rounded-full bg-blue-400"></div>
+            <h3 class="font-semibold text-blue-600 text-sm">En cours</h3>
+            <span class="ml-auto text-xs text-gray-400">
+              {{ getTasksByStatus('IN_PROGRESS').length }}
+            </span>
+          </div>
+
+          @for (task of getTasksByStatus('IN_PROGRESS'); track task.id) {
+            <div class="bg-blue-50 border border-blue-100 rounded-xl p-3 mb-2">
+              <p class="font-medium text-gray-800 text-sm mb-1">{{ task.title }}</p>
+              <p class="text-xs text-gray-400 mb-2">{{ task.description }}</p>
+              @if (task.assigned_to_username) {
+                <p class="text-xs text-green-600 mb-2">
+                  Assigné à : {{ task.assigned_to_username }}
+                </p>
+              }
+              @if (task.deadline) {
+                <p class="text-xs text-gray-400 mb-2">{{ task.deadline }}</p>
+              }
+              <div class="flex gap-3">
+                <button (click)="changeStatus(task, 'TODO')"
+                        class="text-xs text-gray-500 hover:underline">
+                  ← À faire
+                </button>
+                <button (click)="changeStatus(task, 'DONE')"
+                        class="text-xs text-green-600 hover:underline">
+                  → Terminé
+                </button>
+              </div>
+            </div>
+          }
+
+          @if (getTasksByStatus('IN_PROGRESS').length === 0) {
+            <p class="text-xs text-gray-300 text-center py-4">Aucune tâche</p>
+          }
+        </div>
+
+        <!-- DONE -->
+        <div class="bg-white border border-green-100 rounded-2xl p-4 shadow-sm">
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-2.5 h-2.5 rounded-full bg-green-500"></div>
+            <h3 class="font-semibold text-green-600 text-sm">Terminé</h3>
+            <span class="ml-auto text-xs text-gray-400">
+              {{ getTasksByStatus('DONE').length }}
+            </span>
+          </div>
+
+          @for (task of getTasksByStatus('DONE'); track task.id) {
+            <div class="bg-green-50 border border-green-100 rounded-xl p-3 mb-2">
+              <p class="font-medium text-gray-800 text-sm mb-1 line-through">
+                {{ task.title }}
+              </p>
+              @if (task.assigned_to_username) {
+                <p class="text-xs text-green-600">
+                  Assigné à : {{ task.assigned_to_username }}
+                </p>
+              }
+              <button (click)="changeStatus(task, 'IN_PROGRESS')"
+                      class="text-xs text-gray-400 hover:underline mt-1">
+                ← Réouvrir
+              </button>
+            </div>
+          }
+
+          @if (getTasksByStatus('DONE').length === 0) {
+            <p class="text-xs text-gray-300 text-center py-4">Aucune tâche</p>
+          }
+        </div>
+
+      </div>
+    }
+
+  </div>
+</div>
