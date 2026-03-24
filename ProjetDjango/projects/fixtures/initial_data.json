@@ -1,0 +1,61 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 100,
+    "fields": {
+      "username": "prof_esmt",
+      "email": "prof@esmt.sn",
+      "password": "pbkdf2_sha256$870000$xxx$yyy",
+      "is_staff": true,
+      "is_superuser": false
+    }
+  },
+  {
+    "model": "accounts.profile",
+    "pk": 100,
+    "fields": {
+      "user": 100,
+      "role": "PROF",
+      "bio": "Professeur à l'ESMT."
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 101,
+    "fields": {
+      "username": "etudiant_esmt",
+      "email": "etudiant@esmt.sn",
+      "password": "pbkdf2_sha256$870000$xxx$yyy",
+      "is_staff": false,
+      "is_superuser": false
+    }
+  },
+  {
+    "model": "accounts.profile",
+    "pk": 101,
+    "fields": {
+      "user": 101,
+      "role": "ETU",
+      "bio": "Étudiant en licence."
+    }
+  },
+  {
+    "model": "projects.project",
+    "pk": 1,
+    "fields": {
+      "name": "Projet de Développement Web",
+      "description": "Application Angular/Django pour la gestion de tâches.",
+      "owner": 100,
+      "created_at": "2026-03-12T10:00:00Z"
+    }
+  },
+  {
+    "model": "projects.projectmember",
+    "pk": 1,
+    "fields": {
+      "project": 1,
+      "user": 101,
+      "joined_at": "2026-03-12T10:05:00Z"
+    }
+  }
+]

@@ -1,0 +1,66 @@
+{% extends 'layout.html' %}
+{% block title %}Mon Profil — ESMT Tasks{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-6 py-8">
+    <div class="bg-[#161b27] border border-[#2a3350] rounded-2xl p-8">
+
+        <h2 class="font-syne font-bold text-xl text-slate-100 mb-6">
+            Mon Profil
+        </h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label class="block text-xs text-slate-400 mb-1.5">Nom d'utilisateur</label>
+                <input type="text" name="username" value="{{ user.username }}" required
+                       class="w-full bg-[#1c2333] border border-[#2a3350] rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-xs text-slate-400 mb-1.5">Email</label>
+                <input type="email" name="email" value="{{ user.email }}"
+                       class="w-full bg-[#1c2333] border border-[#2a3350] rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-xs text-slate-400 mb-1.5">Rôle</label>
+                <input type="text" value="{{ user.profile.get_role_display }}" disabled
+                       class="w-full bg-[#1c2333] border border-[#2a3350] rounded-lg px-4 py-2.5 text-sm text-slate-400 opacity-60 cursor-not-allowed">
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-xs text-slate-400 mb-1.5">Bio</label>
+                <textarea name="bio" rows="3" placeholder="Parlez de vous..."
+                          class="w-full bg-[#1c2333] border border-[#2a3350] rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition resize-none">{{ user.profile.bio }}</textarea>
+            </div>
+
+            <div class="mb-4">
+                <label class="block text-xs text-slate-400 mb-1.5">Avatar</label>
+                <input type="file" name="avatar" accept="image/*"
+                       class="w-full bg-[#1c2333] border border-[#2a3350] rounded-lg px-4 py-2.5 text-sm text-slate-400">
+                {% if user.profile.avatar %}
+                <p class="text-xs text-slate-500 mt-1">
+                    Avatar actuel : {{ user.profile.avatar }}
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-xs text-slate-400 mb-1.5">
+                    Nouveau mot de passe
+                    <span class="text-slate-500">(laisser vide pour ne pas changer)</span>
+                </label>
+                <input type="password" name="password" placeholder="Nouveau mot de passe"
+                       class="w-full bg-[#1c2333] border border-[#2a3350] rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition">
+            </div>
+
+            <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition">
+                Sauvegarder les modifications
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

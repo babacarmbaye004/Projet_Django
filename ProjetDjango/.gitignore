@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Django
+db.sqlite3
+media/
+staticfiles/
+
+# IDEs
+.idea/
+.vscode/
+
+# Testing
+.pytest_cache/
+test_results*.txt
+error.log
+true_error*.log
+out.txt
+build_logs.txt
+build.json

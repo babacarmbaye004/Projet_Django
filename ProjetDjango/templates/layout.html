@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ESMT Tasks{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#0e1117',
+                        surface: '#161b27',
+                        surface2: '#1c2333',
+                        border: '#2a3350',
+                    },
+                    fontFamily: {
+                        syne: ['Syne', 'sans-serif'],
+                        outfit: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#0e1117] text-slate-200 font-outfit min-h-screen">
+
+{% if user.is_authenticated %}
+<!-- NAVBAR -->
+<nav class="bg-[#161b27] border-b border-[#2a3350] px-6 h-14 flex items-center justify-between sticky top-0 z-50">
+    <a href="{% url 'dashboard' %}"
+       class="font-syne font-black text-lg text-blue-400 no-underline">
+        ESMT Tasks
+    </a>
+    <div class="flex items-center gap-3">
+        <span class="text-xs bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1 rounded-full">
+            {{ user.username }} — {{ user.profile.get_role_display }}
+        </span>
+        <a href="{% url 'profile' %}"
+           class="text-sm text-slate-300 border border-[#2a3350] px-3 py-1.5 rounded-lg hover:bg-[#1c2333] transition">
+            Mon profil
+        </a>
+        <a href="{% url 'logout' %}"
+           class="text-sm bg-red-500/10 text-red-400 border border-red-500/20 px-3 py-1.5 rounded-lg hover:bg-red-500/20 transition">
+            Déconnexion
+        </a>
+    </div>
+</nav>
+{% endif %}
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="max-w-5xl mx-auto px-6 pt-4">
+    {% for message in messages %}
+    <div class="{% if message.tags == 'success' %}bg-emerald-500/10 border border-emerald-500/30 text-emerald-400{% else %}bg-red-500/10 border border-red-500/30 text-red-400{% endif %} px-4 py-3 rounded-lg mb-3 text-sm">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+</body>
+</html>

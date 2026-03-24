@@ -1,0 +1,58 @@
+{% extends 'layout.html' %}
+{% block title %}Connexion — ESMT Tasks{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center p-5">
+    <div class="bg-[#161b27] border border-[#2a3350] rounded-2xl p-9 w-full max-w-md">
+
+        <h1 class="font-syne font-black text-2xl text-blue-400 mb-1">
+            ESMT Tasks
+        </h1>
+        <p class="text-slate-400 text-sm mb-6">
+            Connectez-vous à votre compte
+        </p>
+
+        {% if form.errors %}
+        <div class="bg-red-500/10 border border-red-500/30 text-red-400 px-4 py-3 rounded-lg mb-4 text-sm">
+            Identifiants incorrects. Veuillez réessayer.
+        </div>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <div class="mb-4">
+                <label class="block text-xs text-slate-400 mb-1.5">
+                    Nom d'utilisateur
+                </label>
+                <input type="text" name="username"
+                       placeholder="Votre username"
+                       autofocus required
+                       class="w-full bg-[#1c2333] border border-[#2a3350] rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition">
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-xs text-slate-400 mb-1.5">
+                    Mot de passe
+                </label>
+                <input type="password" name="password"
+                       placeholder="Votre mot de passe"
+                       required
+                       class="w-full bg-[#1c2333] border border-[#2a3350] rounded-lg px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-blue-500 transition">
+            </div>
+
+            <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 rounded-lg transition text-sm">
+                Se connecter
+            </button>
+        </form>
+
+        <p class="text-center text-slate-400 text-sm mt-4">
+            Pas encore de compte ?
+            <a href="{% url 'register' %}" class="text-blue-400 hover:underline">
+                S'inscrire
+            </a>
+        </p>
+    </div>
+</div>
+{% endblock %}
